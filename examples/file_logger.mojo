@@ -1,6 +1,7 @@
 from std.logger import Level
 from std.os import remove
-from stump import BoundLogger, FileLogger, LOGFMT_FORMATTER
+
+from stump import LOGFMT_FORMATTER, BoundLogger, FileLogger
 
 
 def main() raises:
@@ -11,7 +12,7 @@ def main() raises:
     # same file in call order. `mode` defaults to "a"; "w" truncates first so
     # re-running this example does not keep growing the file.
     var logger = BoundLogger(
-        FileLogger[Level.DEBUG](path, mode="w"),
+        FileLogger[Level.debug](path, mode="w"),
         formatter=LOGFMT_FORMATTER,
     )
     logger.info("Started")
@@ -31,7 +32,7 @@ def main() raises:
     # Holding on to the sink gives you something to call `flush()` on. Because
     # the handle and buffer live behind an `ArcPointer`, flushing through this
     # copy flushes the records the bound logger wrote.
-    var sink = FileLogger[Level.DEBUG](path, mode="w", auto_flush=False)
+    var sink = FileLogger[Level.debug](path, mode="w", auto_flush=False)
     var buffered = BoundLogger(sink.copy(), formatter=LOGFMT_FORMATTER)
     buffered.info("Buffered until flush")
     buffered.info("Also buffered")

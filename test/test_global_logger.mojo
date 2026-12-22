@@ -8,8 +8,10 @@ separate process. Within the file, only the last test mutates the default, so
 ordering cannot make the others flaky.
 """
 
-from std.testing import TestSuite, assert_equal, assert_false, assert_not_equal, assert_true
-from std.logger.logger import Level, DEFAULT_LEVEL
+from harness import run_suite
+from std.logger.logger import Level, default_level
+from std.testing import TestSuite, assert_equal, assert_false, assert_true
+
 from stump import Context, default
 
 
@@ -28,18 +30,18 @@ def test_default_level_comes_from_the_build_define() raises:
     `STUMP_LOG_LEVEL` is a compiler define, not an environment variable, so this
     is NOTSET unless the suite is built with `-D STUMP_LOG_LEVEL=...`.
     """
-    assert_true(DEFAULT_LEVEL == Level.NOTSET)
+    assert_true(default_level == Level.notset)
 
 
 def test_level_parameter_selects_call_site_gating() raises:
     """Every level shares one slot, so the parameter picks gating, not instance.
 
-    Pinning current behaviour: `default[DEBUG]()` reaches the same logger as
+    Pinning current behaviour: `default[debug]()` reaches the same logger as
     `default()`. That is sound only because `PrintLogger[level]` holds no data
     and `BoundLogger.level` is compile-time; a sink with per-level state would
     need one slot per level.
     """
-    assert_equal(String(default()), String(default[Level.DEBUG]()))
+    assert_equal(String(default()), String(default[Level.debug]()))
 
 
 def test_default_starts_with_an_empty_context() raises:
@@ -62,4 +64,4 @@ def test_mutation_is_visible_to_later_lookups() raises:
 
 def main() raises:
     """Run the test suite."""
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

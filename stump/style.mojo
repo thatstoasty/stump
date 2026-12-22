@@ -1,6 +1,6 @@
 """Styles for log output."""
-from std.logger import Level
 import mist
+from std.logger import Level
 
 
 comptime Sections = Dict[String, mist.Style]
@@ -65,12 +65,12 @@ struct Styles(Copyable):
             self.levels = levels^
         else:
             self.levels = {
-                Level.TRACE._value: style.foreground(0xD48244),
-                Level.DEBUG._value: style.foreground(0xD4317D),
-                Level.INFO._value: style.foreground(0xD48244),
-                Level.WARNING._value: style.foreground(0xDECF2F),
-                Level.ERROR._value: style.foreground(0x13ED84),
-                Level.CRITICAL._value: style.foreground(0xBD37DB),
+                Level.trace._value: style.foreground(0xD48244),
+                Level.debug._value: style.foreground(0xD4317D),
+                Level.info._value: style.foreground(0xD48244),
+                Level.warning._value: style.foreground(0xDECF2F),
+                Level.error._value: style.foreground(0x13ED84),
+                Level.critical._value: style.foreground(0xBD37DB),
             }
         self.keys = keys^
         self.values = values^

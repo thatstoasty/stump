@@ -20,7 +20,8 @@ from std.os.path import exists
 from std.tempfile import gettempdir
 from std.time import perf_counter_ns
 
-from stump import BoundLogger, FileLogger, MultiLogger, LOGFMT_FORMATTER
+from stump import LOGFMT_FORMATTER, BoundLogger, FileLogger, MultiLogger
+
 
 comptime ITERATIONS = 20_000
 """How many times to run each timed loop."""
@@ -88,7 +89,7 @@ def bench_bare_print() raises:
 
 def bench_info() raises:
     """Time an `info` call with no extra key-value pairs."""
-    var logger = _null_logger[Level.INFO]()
+    var logger = _null_logger[Level.info]()
     for _ in range(WARMUP):
         logger.info("Testing log...")
 
@@ -100,7 +101,7 @@ def bench_info() raises:
 
 def bench_info_with_args() raises:
     """Time an `info` call carrying positional key-value pairs."""
-    var logger = _null_logger[Level.INFO]()
+    var logger = _null_logger[Level.info]()
     for _ in range(WARMUP):
         logger.info("Testing log...", "key", "value")
 
@@ -112,7 +113,7 @@ def bench_info_with_args() raises:
 
 def bench_info_with_kwargs() raises:
     """Time an `info` call carrying keyword key-value pairs."""
-    var logger = _null_logger[Level.INFO]()
+    var logger = _null_logger[Level.info]()
     for _ in range(WARMUP):
         logger.info("Testing log...", key="value")
 
@@ -128,7 +129,7 @@ def bench_suppressed_debug() raises:
     The `comptime if` in `BoundLogger.debug` means this call has no body at all
     after compilation, so this should report zero.
     """
-    var logger = _null_logger[Level.INFO]()
+    var logger = _null_logger[Level.info]()
     for _ in range(WARMUP):
         logger.debug("Testing log...")
 
@@ -144,7 +145,7 @@ def bench_suppressed_debug_with_kwargs() raises:
     The body is compiled away, but the caller still builds an `StringDict`
     before the call, so this is not free.
     """
-    var logger = _null_logger[Level.INFO]()
+    var logger = _null_logger[Level.info]()
     for _ in range(WARMUP):
         logger.debug("Testing log...", key="value")
 
@@ -156,7 +157,7 @@ def bench_suppressed_debug_with_kwargs() raises:
 
 def bench_bind() raises:
     """Time deriving a child logger from a parent."""
-    var logger = _null_logger[Level.INFO]()
+    var logger = _null_logger[Level.info]()
     for _ in range(WARMUP):
         var child = logger.bind(request_id="abc123")
         _ = child^
@@ -170,7 +171,7 @@ def bench_bind() raises:
 
 def bench_bound_context() raises:
     """Time an `info` call on a logger that already carries bound context."""
-    var logger = _null_logger[Level.INFO]().bind(service="api", env="prod")
+    var logger = _null_logger[Level.info]().bind(service="api", env="prod")
     for _ in range(WARMUP):
         logger.info("Testing log...")
 
@@ -183,7 +184,7 @@ def bench_bound_context() raises:
 def bench_buffered_file() raises:
     """Time a `FileLogger` that buffers records instead of writing each one."""
     var logger = BoundLogger(
-        FileLogger[Level.INFO](_sink_path(), auto_flush=False),
+        FileLogger[Level.info](_sink_path(), auto_flush=False),
         formatter=LOGFMT_FORMATTER,
         apply_styles=False,
     )
@@ -199,7 +200,7 @@ def bench_buffered_file() raises:
 def bench_multi_logger() raises:
     """Time a tee writing each record to two file sinks."""
     var logger = BoundLogger(
-        MultiLogger(FileLogger[Level.INFO](_sink_path()), FileLogger[Level.INFO](_sink_path())),
+        MultiLogger(FileLogger[Level.info](_sink_path()), FileLogger[Level.info](_sink_path())),
         formatter=LOGFMT_FORMATTER,
         apply_styles=False,
     )
@@ -214,7 +215,7 @@ def bench_multi_logger() raises:
 
 def bench_styled() raises:
     """Time an `info` call with styling left on, as `get_logger` has it."""
-    var logger = BoundLogger(FileLogger[Level.INFO](_sink_path()))
+    var logger = BoundLogger(FileLogger[Level.info](_sink_path()))
     for _ in range(WARMUP):
         logger.info("Testing log...")
 

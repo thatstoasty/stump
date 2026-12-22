@@ -1,16 +1,9 @@
-from std.logger import Level
-from stump import (
-    Processor,
-    Context,
-    Styles,
-    Sections,
-    BoundLogger,
-    PrintLogger,
-    add_log_level,
-    add_timestamp,
-)
 import mist
 from mojo_datetime import TimeZone
+from std.logger import Level
+
+from stump import BoundLogger, Context, PrintLogger, Sections, Styles, add_log_level, add_timestamp
+
 
 # Define a custom processor to add a name to the log output.
 def add_my_name(mut context: Context, level: Level):
@@ -22,12 +15,12 @@ def my_styles() -> Styles:
     var base_style = mist.Style(mist.Profile.true_color)
     var faint_style = base_style.faint()
     var levels: Dict[Int, mist.Style] = {
-        Level.TRACE._value: base_style.background(0xD4317D),
-        Level.DEBUG._value: base_style.background(0xD48244),
-        Level.INFO._value: base_style.background(0x13ED84),
-        Level.WARNING._value: base_style.background(0xDECF2F),
-        Level.ERROR._value: base_style.background(0xBD37DB),
-        Level.CRITICAL._value: base_style.background(0x8B0000),
+        Level.trace._value: base_style.background(0xD4317D),
+        Level.debug._value: base_style.background(0xD48244),
+        Level.info._value: base_style.background(0x13ED84),
+        Level.warning._value: base_style.background(0xDECF2F),
+        Level.error._value: base_style.background(0xBD37DB),
+        Level.critical._value: base_style.background(0x8B0000),
     }
 
     var keys = Sections()
@@ -50,7 +43,7 @@ def my_styles() -> Styles:
 
 def main():
     var logger = BoundLogger(
-        PrintLogger[Level.DEBUG](),
+        PrintLogger[Level.debug](),
         processors=[add_timestamp["%I:%M:%S%p", TimeZone("EST")](), add_log_level, add_my_name],
         styles=my_styles(),
     )

@@ -4,11 +4,11 @@
 kept for the life of the process, so a module does not have to be handed one.
 
 The level comes from the `STUMP_LOG_LEVEL` build-time define, not an environment
-variable: build with `mojo -D STUMP_LOG_LEVEL=DEBUG` to change it. That is what
+variable: build with `mojo -D STUMP_LOG_LEVEL=debug` to change it. That is what
 keeps the level a compile-time parameter, so suppressed calls cost nothing.
 """
 import stump
-from stump import default, Context
+from stump import default
 
 
 def main() raises:
@@ -19,7 +19,7 @@ def main() raises:
     stump.error("An error!", error=Error("DB Unreachable."))
     stump.critical("uh oh...", "number", 4, "mojo", "🔥")
 
-    # Suppressed unless built with -D LOGGING_LEVEL=DEBUG.
+    # Suppressed unless built with -D LOGGING_LEVEL=debug.
     stump.debug("Debugging...")
 
     # The default is mutable, so it can be configured once at startup and every

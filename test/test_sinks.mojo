@@ -8,19 +8,14 @@ again, so they leave nothing behind. Each test uses its own path so the suite
 does not care what order it runs in.
 """
 
+from harness import run_suite
 from std.logger import Level
 from std.os import remove
 from std.os.path import exists
 from std.tempfile import gettempdir
-from std.testing import TestSuite, assert_equal, assert_false, assert_true
+from std.testing import TestSuite, assert_equal, assert_true
 
-from stump import (
-    BoundLogger,
-    FileLogger,
-    MultiLogger,
-    PrintLogger,
-    LOGFMT_FORMATTER,
-)
+from stump import LOGFMT_FORMATTER, BoundLogger, FileLogger, MultiLogger, PrintLogger
 
 
 def _temp_path(name: String) raises -> String:
@@ -80,7 +75,7 @@ def _contains(haystack: String, needle: String) -> Bool:
     Returns:
         `True` if `needle` occurs in `haystack`.
     """
-    return haystack.find(needle) != -1
+    return needle in haystack
 
 
 # --- FileLogger -------------------------------------------------------------
@@ -90,7 +85,7 @@ def test_file_logger_writes_record() raises:
     """A logged record lands in the file, newline terminated."""
     var path = _temp_path("writes_record")
     try:
-        var logger = FileLogger[Level.DEBUG](path, mode="w")
+        var logger = FileLogger[Level.debug](path, mode="w")
         logger.info("hello")
         logger.flush()
 
@@ -103,10 +98,10 @@ def test_file_logger_appends_by_default() raises:
     """The default mode appends, so a second logger does not truncate."""
     var path = _temp_path("appends")
     try:
-        var first = FileLogger[Level.DEBUG](path, mode="w")
+        var first = FileLogger[Level.debug](path, mode="w")
         first.info("one")
 
-        var second = FileLogger[Level.DEBUG](path)
+        var second = FileLogger[Level.debug](path)
         second.info("two")
 
         assert_equal(_read(path), "one\ntwo\n")
@@ -122,7 +117,7 @@ def test_file_logger_respects_level() raises:
     """
     var path = _temp_path("respects_level")
     try:
-        var logger = FileLogger[Level.WARNING](path, mode="w")
+        var logger = FileLogger[Level.warning](path, mode="w")
         logger.warning("kept")
         logger.debug("dropped")
         logger.info("also dropped")
@@ -141,7 +136,7 @@ def test_file_logger_copies_share_one_file() raises:
     """
     var path = _temp_path("shared_handle")
     try:
-        var logger = FileLogger[Level.DEBUG](path, mode="w")
+        var logger = FileLogger[Level.debug](path, mode="w")
         var copied = logger.copy()
 
         logger.info("from original")
@@ -160,7 +155,7 @@ def test_file_logger_buffers_until_flush() raises:
         # Create the file so the read below has something to open.
         _ = open(path, "w")
 
-        var logger = FileLogger[Level.DEBUG](path, mode="a", auto_flush=False)
+        var logger = FileLogger[Level.debug](path, mode="a", auto_flush=False)
         logger.info("buffered one")
         logger.info("buffered two")
         assert_equal(_read(path), "")
@@ -177,7 +172,7 @@ def test_file_logger_flush_is_idempotent() raises:
     try:
         _ = open(path, "w")
 
-        var logger = FileLogger[Level.DEBUG](path, mode="a", auto_flush=False)
+        var logger = FileLogger[Level.debug](path, mode="a", auto_flush=False)
         logger.info("once")
         logger.flush()
         logger.flush()
@@ -196,7 +191,7 @@ def _log_without_flushing(path: String) raises:
     Raises:
         If the file cannot be opened.
     """
-    var logger = FileLogger[Level.DEBUG](path, mode="a", auto_flush=False)
+    var logger = FileLogger[Level.debug](path, mode="a", auto_flush=False)
     logger.info("never explicitly flushed")
 
 
@@ -216,7 +211,7 @@ def test_file_logger_takes_an_open_handle() raises:
     """A caller can hand over a file handle it opened itself."""
     var path = _temp_path("open_handle")
     try:
-        var logger = FileLogger[Level.DEBUG](open(path, "w"))
+        var logger = FileLogger[Level.debug](open(path, "w"))
         logger.info("from handle")
         logger.flush()
 
@@ -229,7 +224,7 @@ def test_file_logger_named_levels_route_to_log() raises:
     """The defaulted trait wrappers all dispatch to `log`."""
     var path = _temp_path("named_levels")
     try:
-        var logger = FileLogger[Level.DEBUG](path, mode="w")
+        var logger = FileLogger[Level.debug](path, mode="w")
         logger.critical("f")
         logger.error("e")
         logger.warning("w")
@@ -246,7 +241,7 @@ def test_file_logger_under_bound_logger() raises:
     var path = _temp_path("bound")
     try:
         var logger = BoundLogger(
-            FileLogger[Level.DEBUG](path, mode="w"),
+            FileLogger[Level.debug](path, mode="w"),
             formatter=LOGFMT_FORMATTER,
             apply_styles=False,
         )
@@ -264,7 +259,7 @@ def test_bound_child_shares_the_sink() raises:
     var path = _temp_path("child_sink")
     try:
         var parent = BoundLogger(
-            FileLogger[Level.DEBUG](path, mode="w"),
+            FileLogger[Level.debug](path, mode="w"),
             formatter=LOGFMT_FORMATTER,
             apply_styles=False,
         )
@@ -290,8 +285,8 @@ def test_multi_logger_writes_to_both() raises:
     var second = _temp_path("tee_second")
     try:
         var tee = MultiLogger(
-            FileLogger[Level.DEBUG](first, mode="w"),
-            FileLogger[Level.DEBUG](second, mode="w"),
+            FileLogger[Level.debug](first, mode="w"),
+            FileLogger[Level.debug](second, mode="w"),
         )
         tee.info("teed")
         tee.first.flush()
@@ -309,9 +304,9 @@ def test_multi_logger_level_is_the_more_permissive() raises:
 
     Levels ascend in severity, so the more permissive sink is the lower value.
     """
-    assert_true(MultiLogger[PrintLogger[Level.WARNING], PrintLogger[Level.DEBUG]].level == Level.DEBUG)
-    assert_true(MultiLogger[PrintLogger[Level.DEBUG], PrintLogger[Level.WARNING]].level == Level.DEBUG)
-    assert_true(MultiLogger[PrintLogger[Level.ERROR], PrintLogger[Level.ERROR]].level == Level.ERROR)
+    assert_true(MultiLogger[PrintLogger[Level.warning], PrintLogger[Level.debug]].level == Level.debug)
+    assert_true(MultiLogger[PrintLogger[Level.debug], PrintLogger[Level.warning]].level == Level.debug)
+    assert_true(MultiLogger[PrintLogger[Level.error], PrintLogger[Level.error]].level == Level.error)
 
 
 def test_multi_logger_ignores_a_notset_sink() raises:
@@ -320,9 +315,9 @@ def test_multi_logger_ignores_a_notset_sink() raises:
     `NOTSET` is the lowest value but means "disabled", not "most permissive", so
     taking the minimum blindly would let one dead sink starve the live one.
     """
-    assert_true(MultiLogger[PrintLogger[Level.NOTSET], PrintLogger[Level.INFO]].level == Level.INFO)
-    assert_true(MultiLogger[PrintLogger[Level.INFO], PrintLogger[Level.NOTSET]].level == Level.INFO)
-    assert_true(MultiLogger[PrintLogger[Level.NOTSET], PrintLogger[Level.NOTSET]].level == Level.NOTSET)
+    assert_true(MultiLogger[PrintLogger[Level.notset], PrintLogger[Level.info]].level == Level.info)
+    assert_true(MultiLogger[PrintLogger[Level.info], PrintLogger[Level.notset]].level == Level.info)
+    assert_true(MultiLogger[PrintLogger[Level.notset], PrintLogger[Level.notset]].level == Level.notset)
 
 
 def test_multi_logger_each_sink_filters_itself() raises:
@@ -331,8 +326,8 @@ def test_multi_logger_each_sink_filters_itself() raises:
     var quiet = _temp_path("tee_quiet")
     try:
         var tee = MultiLogger(
-            FileLogger[Level.DEBUG](verbose, mode="w"),
-            FileLogger[Level.ERROR](quiet, mode="w"),
+            FileLogger[Level.debug](verbose, mode="w"),
+            FileLogger[Level.error](quiet, mode="w"),
         )
         tee.error("serious")
         tee.debug("chatty")
@@ -351,10 +346,10 @@ def test_multi_logger_nests_for_three_sinks() raises:
     var c = _temp_path("nest_c")
     try:
         var tee = MultiLogger(
-            FileLogger[Level.DEBUG](a, mode="w"),
+            FileLogger[Level.debug](a, mode="w"),
             MultiLogger(
-                FileLogger[Level.DEBUG](b, mode="w"),
-                FileLogger[Level.DEBUG](c, mode="w"),
+                FileLogger[Level.debug](b, mode="w"),
+                FileLogger[Level.debug](c, mode="w"),
             ),
         )
         tee.info("three ways")
@@ -375,8 +370,8 @@ def test_multi_logger_under_bound_logger() raises:
     try:
         var logger = BoundLogger(
             MultiLogger(
-                FileLogger[Level.DEBUG](first, mode="w"),
-                FileLogger[Level.DEBUG](second, mode="w"),
+                FileLogger[Level.debug](first, mode="w"),
+                FileLogger[Level.debug](second, mode="w"),
             ),
             formatter=LOGFMT_FORMATTER,
             apply_styles=False,
@@ -392,4 +387,4 @@ def test_multi_logger_under_bound_logger() raises:
 
 def main() raises:
     """Run the test suite."""
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

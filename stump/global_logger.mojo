@@ -1,11 +1,10 @@
 """Global default logger and convenience functions."""
-from std.logger.logger import Level, DEFAULT_LEVEL
-from std.sys.defines import get_defined_string
 from std.ffi import _get_global
+from std.logger.logger import Level, default_level
 from std.memory.alloc import unsafe_alloc
 from stump.arg import Arg
-from stump.logger import PrintLogger
 from stump.bound_logger import BoundLogger
+from stump.logger import PrintLogger
 
 
 def _init_global[level: Level]() -> Optional[Pointer[NoneType, MutUntrackedOrigin]]:
@@ -48,7 +47,7 @@ def _destroy_global[level: Level](lib: Optional[Pointer[NoneType, MutUntrackedOr
 
 
 @always_inline
-def default[level: Level = DEFAULT_LEVEL]() -> Pointer[BoundLogger[PrintLogger[level]], MutUntrackedOrigin]:
+def default[level: Level = default_level]() -> Pointer[BoundLogger[PrintLogger[level]], MutUntrackedOrigin]:
     """Gets the process-wide default logger, constructing it on first use.
 
     The logger is created once and lives until the process exits. The pointer is
@@ -56,8 +55,8 @@ def default[level: Level = DEFAULT_LEVEL]() -> Pointer[BoundLogger[PrintLogger[l
     it, or replacing it outright -- and every later lookup sees the change.
 
     Note that `level` selects the *call site's* gating, not the stored logger's:
-    every level shares one global slot, so `default[Level.DEBUG]()` reaches the
-    same instance as `default()` and logs at DEBUG regardless of how the default
+    every level shares one global slot, so `default[Level.debug]()` reaches the
+    same instance as `default()` and logs at debug regardless of how the default
     was configured. This is sound only because `PrintLogger[level]` holds no data
     and `BoundLogger.level` is a compile-time property; a sink carrying per-level
     state would need one slot per level.
@@ -87,7 +86,7 @@ def trace[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwarg
         args: Additional arbitrary arguments to include in the log message.
         kwargs: Additional arbitrary key-value pairs to include in the log message.
     """
-    default()[]._log[Level.TRACE](message, kwargs=kwargs, *args)
+    default()[]._log[Level.trace](message, kwargs=kwargs, *args)
 
 
 def info[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwargs: Arg):
@@ -102,7 +101,7 @@ def info[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwargs
         args: Additional arbitrary arguments to include in the log message.
         kwargs: Additional arbitrary key-value pairs to include in the log message.
     """
-    default()[]._log[Level.INFO](message, kwargs=kwargs, *args)
+    default()[]._log[Level.info](message, kwargs=kwargs, *args)
 
 
 def warning[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwargs: Arg):
@@ -117,7 +116,7 @@ def warning[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwa
         args: Additional arbitrary arguments to include in the log message.
         kwargs: Additional arbitrary key-value pairs to include in the log message.
     """
-    default()[]._log[Level.WARNING](message, kwargs=kwargs, *args)
+    default()[]._log[Level.warning](message, kwargs=kwargs, *args)
 
 
 def error[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwargs: Arg):
@@ -132,11 +131,11 @@ def error[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwarg
         args: Additional arbitrary arguments to include in the log message.
         kwargs: Additional arbitrary key-value pairs to include in the log message.
     """
-    default()[]._log[Level.ERROR](message, kwargs=kwargs, *args)
+    default()[]._log[Level.error](message, kwargs=kwargs, *args)
 
 
 def debug[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwargs: Arg):
-    """Logs a message at the DEBUG level to the default logger.
+    """Logs a message at the debug level to the default logger.
 
     Parameters:
         T: The type of the message to log.
@@ -147,7 +146,7 @@ def debug[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwarg
         args: Additional arbitrary arguments to include in the log message.
         kwargs: Additional arbitrary key-value pairs to include in the log message.
     """
-    default()[]._log[Level.DEBUG](message, kwargs=kwargs, *args)
+    default()[]._log[Level.debug](message, kwargs=kwargs, *args)
 
 
 def critical[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kwargs: Arg):
@@ -165,4 +164,4 @@ def critical[T: Writable, //, *Ts: Writable](message: T, /, *args: *Ts, var **kw
         args: Additional arbitrary arguments to include in the log message.
         kwargs: Additional arbitrary key-value pairs to include in the log message.
     """
-    default()[]._log[Level.CRITICAL](message, kwargs=kwargs, *args)
+    default()[]._log[Level.critical](message, kwargs=kwargs, *args)

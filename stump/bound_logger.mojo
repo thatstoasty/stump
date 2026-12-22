@@ -1,15 +1,14 @@
 """Bound Logger Wrapper."""
-from std import sys
-from std.logger import Level
-from std.collections.dict import StringDict
-from std.utils.variant import Variant
-from stump.formatter import Formatter, DEFAULT_FORMATTER, is_reserved_key
 import mist
-from stump.logger import PrintLogger, Logger
+from std import sys
+from std.collections.dict import StringDict
+from std.logger import Level
 from stump.arg import Arg
-from stump.style import Styles
-from stump.processor import add_timestamp, add_log_level, merge_global_context, Processor, DropEvent
 from stump.context import Context, update_context_from_kwargs
+from stump.formatter import DEFAULT_FORMATTER, Formatter, is_reserved_key
+from stump.logger import Logger, PrintLogger
+from stump.processor import DropEvent, Processor, add_log_level, add_timestamp, merge_global_context
+from stump.style import Styles
 
 
 def collect_kvs[*Ts: Writable](mut kvs: StringDict[Arg], *args: *Ts):
@@ -55,7 +54,7 @@ struct BoundLogger[L: Logger](Copyable):
     from stump import PrintLogger, BoundLogger
 
     def main():
-        var logger = BoundLogger(PrintLogger[Level.INFO]())
+        var logger = BoundLogger(PrintLogger[Level.info]())
         logger.info("Hello")
         logger.warning("World")
 
@@ -203,7 +202,8 @@ struct BoundLogger[L: Logger](Copyable):
 
             if not is_reserved_key(raw_key):
                 key += separator[0]
-                value = separator[1] + value
+                var new_value = separator[1] + value
+                value = new_value^
 
             styled[key^] = value^
 
@@ -255,7 +255,7 @@ struct BoundLogger[L: Logger](Copyable):
         Returns:
             True if logging at the target level is disabled, False otherwise.
         """
-        comptime if Self.level == Level.NOTSET:
+        comptime if Self.level == Level.notset:
             return True
         return Self.level > target_level
 
@@ -282,7 +282,7 @@ struct BoundLogger[L: Logger](Copyable):
             except DropEvent:
                 return
 
-        comptime if level == Level.CRITICAL:
+        comptime if level == Level.critical:
             if self.exit_on_fatal:
                 sys.exit(1)
 
@@ -298,7 +298,7 @@ struct BoundLogger[L: Logger](Copyable):
             args: Additional arbitrary arguments to include in the log message.
             kwargs: Additional arbitrary key-value pairs to include in the log message.
         """
-        comptime target_level = Level.TRACE
+        comptime target_level = Level.trace
         comptime if not Self._is_disabled[target_level]():
             try:
                 self._logger.info(self._transform_message[target_level](message, kwargs, *args))
@@ -317,7 +317,7 @@ struct BoundLogger[L: Logger](Copyable):
             args: Additional arbitrary arguments to include in the log message.
             kwargs: Additional arbitrary key-value pairs to include in the log message.
         """
-        comptime target_level = Level.INFO
+        comptime target_level = Level.info
         comptime if not Self._is_disabled[target_level]():
             try:
                 self._logger.info(self._transform_message[target_level](message, kwargs, *args))
@@ -336,7 +336,7 @@ struct BoundLogger[L: Logger](Copyable):
             args: Additional arbitrary arguments to include in the log message.
             kwargs: Additional arbitrary key-value pairs to include in the log message.
         """
-        comptime target_level = Level.WARNING
+        comptime target_level = Level.warning
         comptime if not Self._is_disabled[target_level]():
             try:
                 self._logger.warning(self._transform_message[target_level](message, kwargs, *args))
@@ -355,7 +355,7 @@ struct BoundLogger[L: Logger](Copyable):
             args: Additional arbitrary arguments to include in the log message.
             kwargs: Additional arbitrary key-value pairs to include in the log message.
         """
-        comptime target_level = Level.ERROR
+        comptime target_level = Level.error
         comptime if not Self._is_disabled[target_level]():
             try:
                 self._logger.error(self._transform_message[target_level](message, kwargs, *args))
@@ -363,7 +363,7 @@ struct BoundLogger[L: Logger](Copyable):
                 pass
 
     def debug[T: Writable, //, *Ts: Writable](self, message: T, /, *args: *Ts, var **kwargs: Arg):
-        """Log a message at the DEBUG level.
+        """Log a message at the debug level.
 
         Parameters:
             T: The type of the message to log.
@@ -374,7 +374,7 @@ struct BoundLogger[L: Logger](Copyable):
             args: Additional arbitrary arguments to include in the log message.
             kwargs: Additional arbitrary key-value pairs to include in the log message.
         """
-        comptime target_level = Level.DEBUG
+        comptime target_level = Level.debug
         comptime if not Self._is_disabled[target_level]():
             try:
                 self._logger.debug(self._transform_message[target_level](message, kwargs, *args))
@@ -393,7 +393,7 @@ struct BoundLogger[L: Logger](Copyable):
             args: Additional arbitrary arguments to include in the log message.
             kwargs: Additional arbitrary key-value pairs to include in the log message.
         """
-        comptime target_level = Level.CRITICAL
+        comptime target_level = Level.critical
         comptime if not Self._is_disabled[target_level]():
             try:
                 self._logger.critical(self._transform_message[target_level](message, kwargs, *args))
@@ -506,7 +506,7 @@ struct BoundLogger[L: Logger](Copyable):
         return self._child(context^)
 
 
-def get_logger[level: Level = Level.INFO]() -> BoundLogger[PrintLogger[level]]:
+def get_logger[level: Level = Level.info]() -> BoundLogger[PrintLogger[level]]:
     """Get a bound logger with a PrintLogger of the specified log level as the internal logger.
 
     Parameters:

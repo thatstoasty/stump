@@ -4,12 +4,12 @@
 kept for the life of the process, so a module does not have to be handed one.
 
 The level comes from the `STUMP_LOG_LEVEL` build-time define, not an environment
-variable: build with `mojo -D STUMP_LOG_LEVEL=DEBUG` to change it. That is what
+variable: build with `mojo -D STUMP_LOG_LEVEL=debug` to change it. That is what
 keeps the level a compile-time parameter, so suppressed calls cost nothing.
 """
+from stump.global_context import bind_context, scoped_context
+
 import stump
-from stump.global_context import bind_context, clear_context, scoped_context
-from stump import default, Context
 
 
 def main() raises:

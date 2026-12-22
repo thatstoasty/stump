@@ -1,9 +1,9 @@
 """Global default logger and convenience functions."""
+from std.collections.dict import DictKeyError, StringDict
 from std.ffi import _get_global
 from std.memory.alloc import unsafe_alloc
-from std.collections.dict import DictKeyError, StringDict
-from stump.context import Context
 from stump.arg import Arg
+from stump.context import Context
 
 
 def _init_global_ctx() -> Optional[Pointer[NoneType, MutUntrackedOrigin]]:

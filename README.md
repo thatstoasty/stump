@@ -3,7 +3,7 @@
 A Structured Logger for Mojo! Inspired by charmbracelet's `log` package and the Python `structlog` package.
 This is not production ready, but more of an experiment. But feel free to use it for your projects!
 
-![Mojo Version](https://img.shields.io/badge/Mojo%F0%9F%94%A5-1.2.0-orange)
+![Mojo Version](https://img.shields.io/badge/Mojo%F0%9F%94%A5-1.3.0-orange)
 ![Build Status](https://github.com/thatstoasty/stump/actions/workflows/build.yml/badge.svg)
 ![Test Status](https://github.com/thatstoasty/stump/actions/workflows/test.yml/badge.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -25,7 +25,7 @@ There's two ways to build `stump` from source: directly from the Git repository 
 Run the following commands in your terminal:
 
 ```bash
-pixi add stump --git "https://github.com/thatstoasty/stump.git" --tag "v0.2.2" && pixi install
+pixi add stump --git "https://github.com/thatstoasty/stump.git" --tag "v0.3.0" && pixi install
 ```
 
 #### Building from source: Local
@@ -61,7 +61,7 @@ from std.logger import Level
 from stump import JSON_FORMATTER, BoundLogger, PrintLogger
 
 def main():
-    var logger = BoundLogger(PrintLogger[Level.DEBUG](), formatter=JSON_FORMATTER[pretty=False])
+    var logger = BoundLogger(PrintLogger[Level.debug](), formatter=JSON_FORMATTER[pretty=False])
     logger.info("Information is good.", "arbitrary", "pairs", key="value")
     logger.warning("Warnings can be good too.")
     logger.error("An error!")
@@ -118,18 +118,18 @@ than from stump. They ascend in severity:
 
 | Level | Value |
 |---|---|
-| `Level.NOTSET` | 0 |
-| `Level.TRACE` | 10 |
-| `Level.DEBUG` | 20 |
-| `Level.INFO` | 30 |
-| `Level.WARNING` | 40 |
-| `Level.ERROR` | 50 |
-| `Level.CRITICAL` | 60 |
+| `Level.notset` | 0 |
+| `Level.trace` | 10 |
+| `Level.debug` | 20 |
+| `Level.info` | 30 |
+| `Level.warning` | 40 |
+| `Level.error` | 50 |
+| `Level.critical` | 60 |
 
-A logger's level is a *minimum severity*: `PrintLogger[Level.INFO]()` emits
-`INFO` and everything above it, and drops `DEBUG` and `TRACE`. `Level.TRACE` is
+A logger's level is a *minimum severity*: `PrintLogger[Level.info]()` emits
+`INFO` and everything above it, and drops `debug` and `TRACE`. `Level.trace` is
 therefore the most permissive setting — with one exception worth knowing:
-**`Level.NOTSET` disables logging entirely**, so a logger built with it emits
+**`Level.notset` disables logging entirely**, so a logger built with it emits
 nothing at any level rather than everything.
 
 The level methods are named for these levels, so it is `logger.warning(...)` and
@@ -156,7 +156,7 @@ The level comes from the `STUMP_LOG_LEVEL` **build-time define**, not an
 environment variable:
 
 ```bash
-mojo -D STUMP_LOG_LEVEL=DEBUG -I . main.mojo
+mojo -D STUMP_LOG_LEVEL=debug -I . main.mojo
 ```
 
 Exporting `STUMP_LOG_LEVEL` in your shell has no effect. Keeping it a
@@ -173,8 +173,8 @@ def main() raises:
     request.info("Handling request")
 ```
 
-Every level shares one global slot, so `default[Level.DEBUG]()` reaches the
-same logger as `default()` and gates that call at DEBUG. The parameter selects
+Every level shares one global slot, so `default[Level.debug]()` reaches the
+same logger as `default()` and gates that call at debug. The parameter selects
 the call site's level, not a different logger.
 
 ## Global context
@@ -213,11 +213,11 @@ def main() raises:
     stump.bind_context(service="api")
 
     # Sees the global context.
-    var a = BoundLogger(PrintLogger[Level.INFO]())
+    var a = BoundLogger(PrintLogger[Level.info]())
     a.info("via default processors")   # service=api
 
     # Does not — `merge_global_context` is missing from the list.
-    var b = BoundLogger(PrintLogger[Level.INFO](), processors=[add_timestamp(), add_log_level])
+    var b = BoundLogger(PrintLogger[Level.info](), processors=[add_timestamp(), add_log_level])
     b.info("via explicit processors")  # no service key
 
     stump.clear_context()
@@ -246,7 +246,7 @@ def drop_health_checks(mut context: Context, level: Level) raises DropEvent:
 
 def main() raises:
     var logger = BoundLogger(
-        PrintLogger[Level.DEBUG](),
+        PrintLogger[Level.debug](),
         processors=[add_timestamp(), add_log_level, drop_health_checks],
     )
     logger.info("handled", path="/healthz")  # dropped, nothing is printed
@@ -273,7 +273,7 @@ from stump import BoundLogger, FileLogger, MultiLogger, PrintLogger, LOGFMT_FORM
 
 def main() raises:
     # Console and file at once. Nest to fan out to three or more.
-    var tee = MultiLogger(PrintLogger[Level.INFO](), FileLogger[Level.DEBUG]("app.log"))
+    var tee = MultiLogger(PrintLogger[Level.info](), FileLogger[Level.debug]("app.log"))
     var logger = BoundLogger(tee^, formatter=LOGFMT_FORMATTER, apply_styles=False)
     logger.info("Goes to both")
 ```
@@ -290,7 +290,7 @@ from stump import BoundLogger, FileLogger, LOGFMT_FORMATTER
 
 def main() raises:
     var logger = BoundLogger(
-        FileLogger[Level.DEBUG]("app.log", mode="w"),
+        FileLogger[Level.debug]("app.log", mode="w"),
         formatter=LOGFMT_FORMATTER,
     )
     logger.info("Started")
@@ -310,7 +310,7 @@ from std.logger import Level
 from stump import BoundLogger, FileLogger, LOGFMT_FORMATTER
 
 def main() raises:
-    var sink = FileLogger[Level.DEBUG]("app.log", auto_flush=False)
+    var sink = FileLogger[Level.debug]("app.log", auto_flush=False)
     var logger = BoundLogger(sink.copy(), formatter=LOGFMT_FORMATTER)
 
     logger.info("buffered")
@@ -330,11 +330,11 @@ from std.logger import Level, Logger
 from stump import BoundLogger, StdLogger
 
 def main() raises:
-    var logger = BoundLogger(StdLogger[Level.DEBUG]())
+    var logger = BoundLogger(StdLogger[Level.debug]())
     logger.info("Information is good.", "key", "value")
 
     # The stdlib logger's own options come along, such as a prefix on every record.
-    var tagged = BoundLogger(StdLogger[Level.INFO](Logger[Level.INFO](prefix="[api] ")))
+    var tagged = BoundLogger(StdLogger[Level.info](Logger[Level.info](prefix="[api] ")))
     tagged.info("Prefixed by the stdlib logger")
 ```
 
@@ -364,7 +364,7 @@ struct CountingLogger[log_level: Level](Logger):
 
 
 def main():
-    var logger = CountingLogger[Level.INFO]()
+    var logger = CountingLogger[Level.info]()
     logger.info("routed through the one required method")
 ```
 
@@ -402,12 +402,12 @@ def my_styles() -> Styles:
     var base_style = mist.Style(mist.Profile.true_color)
     var faint_style = base_style.faint()
     var levels: Dict[Int, mist.Style] = {
-        Level.TRACE._value: base_style.background(0xD4317D),
-        Level.DEBUG._value: base_style.background(0xD48244),
-        Level.INFO._value: base_style.background(0x13ED84),
-        Level.WARNING._value: base_style.background(0xDECF2F),
-        Level.ERROR._value: base_style.background(0xBD37DB),
-        Level.CRITICAL._value: base_style.background(0x8B0000),
+        Level.trace._value: base_style.background(0xD4317D),
+        Level.debug._value: base_style.background(0xD48244),
+        Level.info._value: base_style.background(0x13ED84),
+        Level.warning._value: base_style.background(0xDECF2F),
+        Level.error._value: base_style.background(0xBD37DB),
+        Level.critical._value: base_style.background(0x8B0000),
     }
 
     var keys = Sections()
@@ -430,7 +430,7 @@ def my_styles() -> Styles:
 
 def main():
     var logger = BoundLogger(
-        PrintLogger[Level.DEBUG](),
+        PrintLogger[Level.debug](),
         processors=[add_timestamp["%I:%M:%S%p", TimeZone("EST")](), add_log_level, add_my_name],
         styles=my_styles(),
     )
@@ -454,9 +454,9 @@ from std.logger import Level
 from stump import BoundLogger, PrintLogger, JSON_FORMATTER
 
 def main():
-    _ = BoundLogger(PrintLogger[Level.INFO](), formatter=JSON_FORMATTER[pretty=False])  # unstyled
-    _ = BoundLogger(PrintLogger[Level.INFO]())                           # styled
-    _ = BoundLogger(PrintLogger[Level.INFO](), apply_styles=False)       # human layout, no colour
+    _ = BoundLogger(PrintLogger[Level.info](), formatter=JSON_FORMATTER[pretty=False])  # unstyled
+    _ = BoundLogger(PrintLogger[Level.info]())                           # styled
+    _ = BoundLogger(PrintLogger[Level.info](), apply_styles=False)       # human layout, no colour
 ```
 
 A custom formatter declares its own preference:
@@ -474,7 +474,7 @@ def _render(context: Context) -> String:
 comptime my_formatter = Formatter(_render, styled=False)
 
 def main():
-    var logger = BoundLogger(PrintLogger[Level.INFO](), formatter=my_formatter)
+    var logger = BoundLogger(PrintLogger[Level.info](), formatter=my_formatter)
     logger.info("via a custom formatter")
 ```
 
@@ -511,7 +511,7 @@ from std.logger import Level
 from stump import BoundLogger, PrintLogger
 
 def main():
-    var logger = BoundLogger(PrintLogger[Level.INFO](), exit_on_fatal=True)
+    var logger = BoundLogger(PrintLogger[Level.info](), exit_on_fatal=True)
     logger.critical("unrecoverable")   # never returns
 ```
 

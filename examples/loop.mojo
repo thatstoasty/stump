@@ -1,6 +1,5 @@
-from stump import get_logger
 import stump
-from std.time import sleep
+from stump import get_logger
 
 
 def main():
