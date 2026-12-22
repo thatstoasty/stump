@@ -13,21 +13,14 @@ assertions pin the exact escape sequences.
 so the assertions do not depend on a wall clock timestamp.
 """
 
+import mist
+from harness import run_suite
 from std.logger import Level
 from std.testing import TestSuite, assert_equal, assert_false, assert_true
-
-import mist
-
-from stump import (
-    BoundLogger,
-    Context,
-    PrintLogger,
-    Sections,
-    Styles,
-    DEFAULT_FORMATTER,
-    LOGFMT_FORMATTER,
-)
 from stump.style import SEPARATOR
+
+from stump import DEFAULT_FORMATTER, LOGFMT_FORMATTER, BoundLogger, Context, PrintLogger, Sections, Styles
+
 
 # --- expected escape sequences ----------------------------------------------
 
@@ -63,7 +56,7 @@ def _apply(var styles: Styles, mut context: Context, level: Level):
         context: The context to style.
         level: The level of the record being styled.
     """
-    var logger = BoundLogger(PrintLogger[Level.DEBUG](), styles=styles^)
+    var logger = BoundLogger(PrintLogger[Level.debug](), styles=styles^)
     logger._apply_style_to_kvs(context, level)
 
 
@@ -95,7 +88,7 @@ def _contains(haystack: String, needle: String) -> Bool:
     Returns:
         `True` if `needle` occurs in `haystack`.
     """
-    return haystack.find(needle) != -1
+    return needle in haystack
 
 
 def _plain_styles() -> Styles:
@@ -110,12 +103,12 @@ def _plain_styles() -> Styles:
     """
     var plain = mist.Style(mist.Profile.ascii)
     var levels: Dict[Int, mist.Style] = {
-        Level.TRACE._value: plain,
-        Level.DEBUG._value: plain,
-        Level.INFO._value: plain,
-        Level.WARNING._value: plain,
-        Level.ERROR._value: plain,
-        Level.CRITICAL._value: plain
+        Level.trace._value: plain,
+        Level.debug._value: plain,
+        Level.info._value: plain,
+        Level.warning._value: plain,
+        Level.error._value: plain,
+        Level.critical._value: plain
     }
     return Styles(
         timestamp=plain,
@@ -143,7 +136,7 @@ def test_value_style_applies_alongside_a_key_style() raises:
     var values = Sections()
     values["name"] = _style().foreground(0xD48244).bold()
 
-    var result = _one_pair(Styles(keys=keys^, values=values^), "name", "Mikhail", Level.INFO)
+    var result = _one_pair(Styles(keys=keys^, values=values^), "name", "Mikhail", Level.info)
     assert_true(_contains(result, ORANGE_BOLD + "Mikhail" + RESET))
 
 
@@ -156,7 +149,7 @@ def test_value_style_applies_under_the_default_key_style() raises:
     var values = Sections()
     values["name"] = _style().foreground(0xD48244).bold()
 
-    var result = _one_pair(Styles(key=_style().faint(), values=values^), "name", "Mikhail", Level.INFO)
+    var result = _one_pair(Styles(key=_style().faint(), values=values^), "name", "Mikhail", Level.info)
     assert_true(_contains(result, ORANGE_BOLD + "Mikhail" + RESET))
     assert_true(_contains(result, FAINT + "name" + RESET))
 
@@ -166,13 +159,13 @@ def test_key_style_applies_to_the_raw_key() raises:
     var keys = Sections()
     keys["name"] = _style().foreground(0xC9A0DC).underline()
 
-    var result = _one_pair(Styles(keys=keys^), "name", "Mikhail", Level.INFO)
+    var result = _one_pair(Styles(keys=keys^), "name", "Mikhail", Level.info)
     assert_true(_contains(result, PURPLE_UNDERLINE + "name" + RESET))
 
 
 def test_default_value_style_applies_when_no_entry_matches() raises:
     """A key with no `values` entry falls back to the blanket `value` style."""
-    var result = _one_pair(Styles(value=_style().faint()), "other", "data", Level.INFO)
+    var result = _one_pair(Styles(value=_style().faint()), "other", "data", Level.info)
     assert_true(_contains(result, FAINT + "data" + RESET))
 
 
@@ -181,7 +174,7 @@ def test_value_style_is_not_applied_to_a_different_key() raises:
     var values = Sections()
     values["name"] = _style().foreground(0xD48244).bold()
 
-    var result = _one_pair(Styles(values=values^), "other", "data", Level.INFO)
+    var result = _one_pair(Styles(values=values^), "other", "data", Level.info)
     assert_false(_contains(result, ORANGE_BOLD))
 
 
@@ -194,20 +187,20 @@ def test_levels_are_keyed_by_level_value() raises:
     follow the level of the record rather than any positional ordering.
     """
     var levels: Dict[Int, mist.Style] = {
-        Level.DEBUG._value: _style().background(0xBD37DB),
-        Level.CRITICAL._value: _style().background(0xD4317D),
+        Level.debug._value: _style().background(0xBD37DB),
+        Level.critical._value: _style().background(0xD4317D),
     }
 
     var context = Context()
-    context["level"] = "DEBUG"
-    _apply(Styles(levels=levels.copy()), context, Level.DEBUG)
+    context["level"] = "debug"
+    _apply(Styles(levels=levels.copy()), context, Level.debug)
     assert_equal(
         LOGFMT_FORMATTER(context),
-        "level=" + PURPLE_BACKGROUND + "DEBUG" + RESET,
+        "level=" + PURPLE_BACKGROUND + "debug" + RESET,
     )
 
     context["level"] = "CRITICAL"
-    _apply(Styles(levels=levels^), context, Level.CRITICAL)
+    _apply(Styles(levels=levels^), context, Level.critical)
     assert_equal(
         LOGFMT_FORMATTER(context),
         "level=" + PINK_BACKGROUND + "CRITICAL" + RESET,
@@ -220,11 +213,11 @@ def test_level_with_no_entry_is_left_unstyled() raises:
     The lookup is a `Dict.get`, so a partial `levels` mapping is allowed; the
     levels it does not mention simply go unstyled.
     """
-    var levels: Dict[Int, mist.Style] = {Level.DEBUG._value: _style().background(0xBD37DB)}
+    var levels: Dict[Int, mist.Style] = {Level.debug._value: _style().background(0xBD37DB)}
 
     var context = Context()
     context["level"] = "INFO"
-    _apply(Styles(levels=levels^), context, Level.INFO)
+    _apply(Styles(levels=levels^), context, Level.info)
 
     assert_equal(LOGFMT_FORMATTER(context), "level=INFO")
 
@@ -266,7 +259,7 @@ def test_separator_style_wraps_the_equals() raises:
     `examples/custom.mojo`, but nothing read it.
     """
     var styles = Styles(key=mist.Style(mist.Profile.ascii), separator=_style().faint())
-    assert_equal(_one_pair(styles^, "name", "Mikhail", Level.INFO), "name" + FAINT + SEPARATOR + RESET + "Mikhail")
+    assert_equal(_one_pair(styles^, "name", "Mikhail", Level.info), "name" + FAINT + SEPARATOR + RESET + "Mikhail")
 
 
 def test_separator_style_does_not_reach_the_reserved_keys() raises:
@@ -282,7 +275,7 @@ def test_separator_style_does_not_reach_the_reserved_keys() raises:
     context["name"] = "Mikhail"
 
     var styles = Styles(key=mist.Style(mist.Profile.ascii), separator=_style().faint())
-    _apply(styles^, context, Level.INFO)
+    _apply(styles^, context, Level.info)
     var result = DEFAULT_FORMATTER(context)
     assert_true(result.startswith("2026-01-01T00:00:00 "))
     assert_true(_contains(result, " hello "))
@@ -298,7 +291,7 @@ def test_no_op_styles_leave_the_record_unchanged() raises:
     context["name"] = "Mikhail"
     context["count"] = "3"
 
-    _apply(_plain_styles(), context, Level.INFO)
+    _apply(_plain_styles(), context, Level.info)
     assert_equal(LOGFMT_FORMATTER(context), "name=Mikhail count=3")
 
 
@@ -309,7 +302,7 @@ def test_no_op_styles_leave_the_reserved_keys_unchanged() raises:
     context["level"] = "INFO"
     context["timestamp"] = "2026-01-01T00:00:00"
 
-    _apply(_plain_styles(), context, Level.INFO)
+    _apply(_plain_styles(), context, Level.info)
     var result = DEFAULT_FORMATTER(context)
     assert_equal(result, "2026-01-01T00:00:00 INFO hello ")
 
@@ -321,7 +314,7 @@ def test_styling_does_not_drop_or_merge_pairs() raises:
     context["b"] = "2"
     context["c"] = "3"
 
-    _apply(Styles(), context, Level.INFO)
+    _apply(Styles(), context, Level.info)
     assert_equal(len(context), 3)
 
 
@@ -340,7 +333,7 @@ def test_a_styled_key_replaces_the_raw_one() raises:
     var context = Context()
     context["name"] = "Mikhail"
     context["other"] = "value"
-    _apply(Styles(keys=keys^), context, Level.INFO)
+    _apply(Styles(keys=keys^), context, Level.info)
 
     assert_equal(len(context), 2)
     assert_false("name" in context)
@@ -351,4 +344,4 @@ def test_a_styled_key_replaces_the_raw_one() raises:
 
 def main() raises:
     """Run the test suite."""
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

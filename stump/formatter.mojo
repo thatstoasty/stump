@@ -1,6 +1,5 @@
 """Formatters."""
 from stump.context import Context, to_json_string, to_logfmt
-from stump.style import Styles
 
 
 comptime FormatterFn = def(context: Context) thin -> String

@@ -1,18 +1,11 @@
 from std.logger import Level
-from stump import (
-    Processor,
-    Context,
-    Styles,
-    Sections,
-    BoundLogger,
-    PrintLogger,
-)
-from mist import Style, Profile
+
+from stump import BoundLogger, PrintLogger
 
 
 def main():
     var logger = BoundLogger(
-        PrintLogger[Level.DEBUG](),
+        PrintLogger[Level.debug](),
         processors=[],
     )
     logger.info("Information is good.")

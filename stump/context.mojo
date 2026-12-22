@@ -1,10 +1,10 @@
 """Bound Logger Context."""
-from std.collections.dict import StringDict
 import emberjson
+from std.collections.dict import StringDict
 from stump.arg import Arg
 
 
-def _logfmt_needs_quoting(value: StringSlice) -> Bool:
+def _logfmt_needs_quoting(value: StringSpan) -> Bool:
     """Check whether a logfmt value has to be quoted.
 
     Args:
@@ -18,17 +18,11 @@ def _logfmt_needs_quoting(value: StringSlice) -> Bool:
         return True
 
     return (
-        value.find(" ") != -1
-        or value.find("=") != -1
-        or value.find('"') != -1
-        or value.find("\\") != -1
-        or value.find("\n") != -1
-        or value.find("\r") != -1
-        or value.find("\t") != -1
+        " " in value or "=" in value or '"' in value or "\\" in value or "\n" in value or "\r" in value or "\t" in value
     )
 
 
-def _escape_logfmt_value(value: StringSlice) -> String:
+def _escape_logfmt_value(value: StringSpan) -> String:
     """Quote and escape a value so it survives a logfmt round trip.
 
     Values that need no quoting are returned unchanged. Others are wrapped in

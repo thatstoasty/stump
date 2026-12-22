@@ -1,10 +1,9 @@
 """Logger Trait and Implementations."""
 
 from std import sys
-from std.logger import Level, Logger as _StdLogger
+from std.logger import Level
+from std.logger import Logger as _StdLogger
 from std.memory import ArcPointer
-from std.sys.defines import get_defined_string
-from std.ffi import _get_global, external_call
 
 
 @always_inline
@@ -24,7 +23,7 @@ def _is_disabled[sink_level: Level, record_level: Level]() -> Bool:
     Returns:
         True if the record should be dropped.
     """
-    comptime if sink_level == Level.NOTSET:
+    comptime if sink_level == Level.notset:
         return True
     return sink_level > record_level
 
@@ -67,7 +66,7 @@ trait Logger(Copyable, Deinitable):
         Args:
             message: The message to log.
         """
-        self.log[Level.TRACE](message)
+        self.log[Level.trace](message)
 
     def info(self, message: Some[Writable]):
         """Logs an informational message.
@@ -75,7 +74,7 @@ trait Logger(Copyable, Deinitable):
         Args:
             message: The message to log.
         """
-        self.log[Level.INFO](message)
+        self.log[Level.info](message)
 
     def warning(self, message: Some[Writable]):
         """Logs a warning message.
@@ -83,7 +82,7 @@ trait Logger(Copyable, Deinitable):
         Args:
             message: The message to log.
         """
-        self.log[Level.WARNING](message)
+        self.log[Level.warning](message)
 
     def error(self, message: Some[Writable]):
         """Logs an error message.
@@ -91,7 +90,7 @@ trait Logger(Copyable, Deinitable):
         Args:
             message: The message to log.
         """
-        self.log[Level.ERROR](message)
+        self.log[Level.error](message)
 
     def debug(self, message: Some[Writable]):
         """Logs a debug message.
@@ -99,7 +98,7 @@ trait Logger(Copyable, Deinitable):
         Args:
             message: The message to log.
         """
-        self.log[Level.DEBUG](message)
+        self.log[Level.debug](message)
 
     def critical(self, message: Some[Writable]):
         """Logs a critical error message.
@@ -107,7 +106,7 @@ trait Logger(Copyable, Deinitable):
         Args:
             message: The message to log.
         """
-        self.log[Level.CRITICAL](message)
+        self.log[Level.critical](message)
 
 
 @fieldwise_init
@@ -135,7 +134,7 @@ struct PrintLogger[log_level: Level](Logger):
             message: The message to log.
         """
         comptime if not _is_disabled[Self.level, level]():
-            comptime if level >= Level.ERROR:
+            comptime if level >= Level.error:
                 print(message, file=sys.stderr)
             else:
                 print(message, file=sys.stdout)
@@ -193,7 +192,7 @@ struct FileLogger[log_level: Level](Logger):
     from std.logger import Level
 
     def main() raises:
-        var logger = BoundLogger(FileLogger[Level.INFO]("app.log"), apply_styles=False)
+        var logger = BoundLogger(FileLogger[Level.info]("app.log"), apply_styles=False)
         logger.info("Started")
     ```
     """
@@ -217,7 +216,7 @@ struct FileLogger[log_level: Level](Logger):
         self._sink = ArcPointer(_FileSink(handle^))
         self.auto_flush = auto_flush
 
-    def __init__(out self, path: StringSlice, *, mode: StringSlice = "a", auto_flush: Bool = True) raises:
+    def __init__(out self, path: StringSpan, *, mode: StringSpan = "a", auto_flush: Bool = True) raises:
         """Creates a file logger by opening `path`.
 
         Args:
@@ -290,17 +289,17 @@ struct StdLogger[log_level: Level](Logger):
         Args:
             message: The message to log.
         """
-        comptime if level == Level.TRACE:
+        comptime if level == Level.trace:
             self._logger.trace(message)
-        elif level == Level.DEBUG:
+        elif level == Level.debug:
             self._logger.debug(message)
-        elif level == Level.INFO:
+        elif level == Level.info:
             self._logger.info(message)
-        elif level == Level.WARNING:
+        elif level == Level.warning:
             self._logger.warning(message)
-        elif level == Level.ERROR:
+        elif level == Level.error:
             self._logger.error(message)
-        elif level == Level.CRITICAL:
+        elif level == Level.critical:
             self._logger.critical(message)
 
 
@@ -325,7 +324,7 @@ struct MultiLogger[A: Logger, B: Logger](Logger):
     from stump import BoundLogger, FileLogger, MultiLogger, PrintLogger
 
     def main() raises:
-        var tee = MultiLogger(PrintLogger[Level.INFO](), FileLogger[Level.DEBUG]("app.log"))
+        var tee = MultiLogger(PrintLogger[Level.info](), FileLogger[Level.debug]("app.log"))
         var logger = BoundLogger(tee^, apply_styles=False)
         logger.info("Goes to both the console and the file")
     ```
@@ -333,8 +332,8 @@ struct MultiLogger[A: Logger, B: Logger](Logger):
 
     comptime level = (
         Self.B.level if Self.A.level
-        == Level.NOTSET else Self.A.level if Self.B.level
-        == Level.NOTSET else (Self.A.level if Self.A.level <= Self.B.level else Self.B.level)
+        == Level.notset else Self.A.level if Self.B.level
+        == Level.notset else (Self.A.level if Self.A.level <= Self.B.level else Self.B.level)
     )
     """Get the log level of the logger, the more permissive of the two wrapped loggers.
 

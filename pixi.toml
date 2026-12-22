@@ -11,40 +11,53 @@ repository = "https://github.com/thatstoasty/stump"
 preview = ["pixi-build"]
 
 [tasks]
-tests = "sh -c 'find test -name \"test_*.mojo\" -print0 | xargs -0 -r -n1 mojo -D ASSERT=all -I .'"
-examples = "sh -c 'find examples -name \"*.mojo\" -print0 | xargs -0 -r -n1 mojo -D ASSERT=all -I .'"
+tests = "mkdir -p build && mojo build -I test scripts/run_tests.mojo -o build/run_tests && ./build/run_tests"
+examples = "sh -c 'status=0; for f in $(find examples -name \"*.mojo\"); do echo \"== $f\"; mojo -D ASSERT=all -I . \"$f\" || status=1; done; exit $status'"
 benchmarks = "mojo -I . benchmarks/run.mojo"
-test_readme_examples = "mojo -I . utils/test_readme_examples.mojo --mojo mojo"
+test_readme_examples = "sh -c 'mkdir -p build && mojo build scripts/test_readme_examples.mojo -o build/test_readme_examples && ./build/test_readme_examples'"
 
 # Linting and Formatting
+[feature.lint.tasks]
 lint_docs = "mojo doc --Werror --diagnose-missing-doc-strings -o /dev/null ./stump"
+check_imports = "python3 scripts/check_unused_imports.py"
 mojo_format = "mojo format stump --line-length 120"
-format = [{ task = "mojo_format" }]
+sort_imports = "isort **/*.mojo -m 3 --line-length 120 --lines-after-imports 2 --trailing-comma"
+format = [{ task = "mojo_format" }, { task = "sort_imports" }]
 
 [package]
 name = "stump"
-version = "0.2.2"
+version = "0.3.0"
 
 [package.build]
-backend = { name = "pixi-build-mojo", version = "0.*" }
+backend = { name = "pixi-build-mojo", version = "0.2.*" }
 
 [dependencies]
-mojo = "=1.2.0"
-mist = { git = "https://github.com/thatstoasty/mist.git", tag = "v0.4.0" }
-emberjson = { git = "https://github.com/bgreni/EmberJson.git", tag = "0.5.0" }
-mojo_datetime = { git = "https://github.com/thatstoasty/mojo_datetime.git", rev = "1.2.0" }
+mojo = ">=1.3.0,<1.4.0"
+mist = { git = "https://github.com/thatstoasty/mist.git", tag = "v0.4.3" }
+emberjson = { git = "https://github.com/thatstoasty/EmberJson.git", branch = "1.3.0" }
+mojo_datetime = { git = "https://github.com/thatstoasty/mojo_datetime.git", branch = "1.3.0" }
 
 [package.build-dependencies]
-mojo-compiler = "=1.2.0"
-mist = { git = "https://github.com/thatstoasty/mist.git", tag = "v0.4.0" }
-emberjson = { git = "https://github.com/bgreni/EmberJson.git", tag = "0.5.0" }
-mojo_datetime = { git = "https://github.com/thatstoasty/mojo_datetime.git", rev = "1.2.0" }
+mojo-compiler = ">=1.3.0,<1.4.0"
+mist = { git = "https://github.com/thatstoasty/mist.git", tag = "v0.4.3" }
+emberjson = { git = "https://github.com/thatstoasty/EmberJson.git", branch = "1.3.0" }
+mojo_datetime = { git = "https://github.com/thatstoasty/mojo_datetime.git", branch = "1.3.0" }
 
 [package.host-dependencies]
-mojo-compiler = "=1.2.0"
+mojo-compiler = ">=1.3.0,<1.4.0"
+mist = { git = "https://github.com/thatstoasty/mist.git", tag = "v0.4.3" }
+emberjson = { git = "https://github.com/thatstoasty/EmberJson.git", branch = "1.3.0" }
+mojo_datetime = { git = "https://github.com/thatstoasty/mojo_datetime.git", branch = "1.3.0" }
 
 [package.run-dependencies]
-mojo-compiler = "=1.2.0"
-mist = { git = "https://github.com/thatstoasty/mist.git", tag = "v0.4.0" }
-emberjson = { git = "https://github.com/bgreni/EmberJson.git", tag = "0.5.0" }
-mojo_datetime = { git = "https://github.com/thatstoasty/mojo_datetime.git", rev = "1.2.0" }
+mojo-compiler = ">=1.3.0,<1.4.0"
+mist = { git = "https://github.com/thatstoasty/mist.git", tag = "v0.4.3" }
+emberjson = { git = "https://github.com/thatstoasty/EmberJson.git", branch = "1.3.0" }
+mojo_datetime = { git = "https://github.com/thatstoasty/mojo_datetime.git", branch = "1.3.0" }
+
+[feature.lint.dependencies]
+isort = ">=8.0.1,<9"
+
+[environments]
+default = { solve-group = "default" }
+lint = { features = ["lint"], solve-group = "default" }

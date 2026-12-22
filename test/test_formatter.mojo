@@ -8,23 +8,24 @@ by accident, so most of these assert on what `BoundLogger.apply_styles` resolves
 to rather than on rendered output.
 """
 
+import mist
+from harness import run_suite
 from std.collections.dict import StringDict
 from std.logger import Level
 from std.testing import TestSuite, assert_equal, assert_false, assert_true
 
 from stump import (
+    DEFAULT_FORMATTER,
+    JSON_FORMATTER,
+    LOGFMT_FORMATTER,
+    Arg,
     BoundLogger,
     Context,
     Formatter,
     PrintLogger,
     Styles,
-    DEFAULT_FORMATTER,
-    JSON_FORMATTER,
-    LOGFMT_FORMATTER,
-    Arg,
     to_logfmt,
 )
-import mist
 
 
 def _contains(haystack: String, needle: String) -> Bool:
@@ -37,7 +38,7 @@ def _contains(haystack: String, needle: String) -> Bool:
     Returns:
         `True` if `needle` occurs in `haystack`.
     """
-    return haystack.find(needle) != -1
+    return needle in haystack
 
 
 def _loud_styles() -> Styles:
@@ -51,12 +52,12 @@ def _loud_styles() -> Styles:
     """
     var base = mist.Style(mist.Profile.true_color)
     var levels: Dict[Int, mist.Style] = {
-        Level.TRACE._value: base.foreground(0xD48244),
-        Level.DEBUG._value: base.foreground(0xD4317D),
-        Level.INFO._value: base.foreground(0xD48244),
-        Level.WARNING._value: base.foreground(0xDECF2F),
-        Level.ERROR._value: base.foreground(0x13ED84),
-        Level.CRITICAL._value: base.foreground(0xBD37DB),
+        Level.trace._value: base.foreground(0xD48244),
+        Level.debug._value: base.foreground(0xD4317D),
+        Level.info._value: base.foreground(0xD48244),
+        Level.warning._value: base.foreground(0xDECF2F),
+        Level.error._value: base.foreground(0x13ED84),
+        Level.critical._value: base.foreground(0xBD37DB),
     }
     return Styles(levels=levels^)
 
@@ -101,25 +102,25 @@ def test_apply_styles_defaults_to_the_formatter() raises:
     so `formatter=JSON_FORMATTER` emitted escape sequences inside the JSON unless
     the caller also remembered `apply_styles=False`.
     """
-    var logger = BoundLogger(PrintLogger[Level.DEBUG](), formatter=JSON_FORMATTER[pretty=False])
+    var logger = BoundLogger(PrintLogger[Level.debug](), formatter=JSON_FORMATTER[pretty=False])
     assert_false(logger.apply_styles)
 
 
 def test_apply_styles_defaults_on_for_the_default_formatter() raises:
     """Human-facing output still styles without being asked."""
-    var logger = BoundLogger(PrintLogger[Level.DEBUG]())
+    var logger = BoundLogger(PrintLogger[Level.debug]())
     assert_true(logger.apply_styles)
 
 
 def test_apply_styles_can_be_forced_on() raises:
     """An explicit `True` overrides the formatter's preference."""
-    var logger = BoundLogger(PrintLogger[Level.DEBUG](), formatter=JSON_FORMATTER[pretty=False], apply_styles=True)
+    var logger = BoundLogger(PrintLogger[Level.debug](), formatter=JSON_FORMATTER[pretty=False], apply_styles=True)
     assert_true(logger.apply_styles)
 
 
 def test_apply_styles_can_be_forced_off() raises:
     """An explicit `False` overrides the formatter's preference."""
-    var logger = BoundLogger(PrintLogger[Level.DEBUG](), formatter=DEFAULT_FORMATTER, apply_styles=False)
+    var logger = BoundLogger(PrintLogger[Level.debug](), formatter=DEFAULT_FORMATTER, apply_styles=False)
     assert_false(logger.apply_styles)
 
 
@@ -129,12 +130,12 @@ def test_json_output_has_no_escape_sequences() raises:
     The styles here have the colour profile forced on, so anything reaching the
     styling pass would show up in the output.
     """
-    var logger = BoundLogger(PrintLogger[Level.DEBUG](), formatter=JSON_FORMATTER[pretty=False], styles=_loud_styles())
+    var logger = BoundLogger(PrintLogger[Level.debug](), formatter=JSON_FORMATTER[pretty=False], styles=_loud_styles())
     var kwargs = StringDict[Arg]()
-    var record = logger._transform_message[Level.INFO]("hello", kwargs)
+    var record = logger._transform_message[Level.info]("hello", kwargs)
 
     assert_false(_contains(record, "\x1b["))
-    assert_true(_contains(record, '"level":"INFO"'))
+    assert_true(_contains(record, '"level":"info"'))
 
 
 def test_forcing_styles_on_still_corrupts_json() raises:
@@ -144,10 +145,10 @@ def test_forcing_styles_on_still_corrupts_json() raises:
     they have to ask.
     """
     var logger = BoundLogger(
-        PrintLogger[Level.DEBUG](), formatter=JSON_FORMATTER[pretty=False], styles=_loud_styles(), apply_styles=True
+        PrintLogger[Level.debug](), formatter=JSON_FORMATTER[pretty=False], styles=_loud_styles(), apply_styles=True
     )
     var kwargs = StringDict[Arg]()
-    var record = logger._transform_message[Level.INFO]("hello", kwargs)
+    var record = logger._transform_message[Level.info]("hello", kwargs)
     assert_true(_contains(record, "\\u001b["))
 
 
@@ -159,8 +160,8 @@ def test_custom_formatter_declares_its_own_preference() raises:
     comptime unstyled = Formatter(_render, styled=False)
     comptime styled = Formatter(_render, styled=True)
 
-    assert_false(BoundLogger(PrintLogger[Level.DEBUG](), formatter=unstyled).apply_styles)
-    assert_true(BoundLogger(PrintLogger[Level.DEBUG](), formatter=styled).apply_styles)
+    assert_false(BoundLogger(PrintLogger[Level.debug](), formatter=unstyled).apply_styles)
+    assert_true(BoundLogger(PrintLogger[Level.debug](), formatter=styled).apply_styles)
 
 
 def test_formatter_is_callable() raises:
@@ -173,10 +174,10 @@ def test_formatter_is_callable() raises:
 
 def test_apply_styles_survives_a_bind() raises:
     """A child inherits the resolved styling decision, not the default."""
-    var parent = BoundLogger(PrintLogger[Level.DEBUG](), formatter=JSON_FORMATTER[pretty=False])
+    var parent = BoundLogger(PrintLogger[Level.debug](), formatter=JSON_FORMATTER[pretty=False])
     assert_false(parent.bind(request_id="abc").apply_styles)
 
 
 def main() raises:
     """Run the test suite."""
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

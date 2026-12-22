@@ -1,8 +1,9 @@
 """Log Processors."""
+from mojo_datetime import TZ_UTC, DateTime, IsoFormat, TimeZone
 from std.logger import Level
-from mojo_datetime import DateTime, IsoFormat, TimeZone, TZ_UTC
 from stump.context import Context
 from stump.global_context import global_ctx
+
 
 comptime Processor = def(mut context: Context, level: Level) thin raises DropEvent
 """Functions to modify the context before logging a message."""
