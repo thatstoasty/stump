@@ -1,6 +1,6 @@
 [workspace]
 name = "stump"
-version = "0.3.2"
+version = "0.3.3"
 description = "Structured Logger! Inspired by charmbracelet's `log` package and the Python `structlog` package."
 authors = ["Mikhail Tavarez <miktavarez@gmail.com>"]
 channels = [

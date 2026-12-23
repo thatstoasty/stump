@@ -47,7 +47,7 @@ There's two ways to build `stump` from source: directly from the Git repository 
 Run the following commands in your terminal:
 
 ```bash
-pixi add stump --git "https://github.com/thatstoasty/stump.git" --tag "v0.3.2" && pixi install
+pixi add stump --git "https://github.com/thatstoasty/stump.git" --tag "v0.3.3" && pixi install
 ```
 
 #### Building from source: Local
