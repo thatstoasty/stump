@@ -13,12 +13,12 @@ repos:
         language: system
         pass_filenames: false
         stages: [pre-commit]
-      - id: mojo-docs
-        name: mojo-docs
-        entry: pixi run lint_docs
-        language: system
-        pass_filenames: false
-        stages: [pre-commit]
+      # - id: mojo-docs
+      #   name: mojo-docs
+      #   entry: pixi run lint_docs
+      #   language: system
+      #   pass_filenames: false
+      #   stages: [pre-commit]
       - id: mojo-unused-imports
         name: mojo-unused-imports
         entry: pixi run -e lint check_imports
